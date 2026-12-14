@@ -23,6 +23,7 @@ type Command struct {
 	Address string         `json:"address,omitempty"`
 	Prefix  int            `json:"prefix,omitempty"`
 	ID      string         `json:"id,omitempty"`
+	Source  string         `json:"source,omitempty"`
 	Peer    string         `json:"peer,omitempty"`
 	Files   []string       `json:"files,omitempty"`
 	URLs    []string       `json:"urls,omitempty"`
@@ -42,6 +43,22 @@ type Reply struct {
 	Error  string
 	Text   string
 	Button *int
+}
+
+// BarAction describes one button in a `set_bar` call.
+type BarAction struct {
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	Primary bool   `json:"primary,omitempty"`
+	Enabled *bool  `json:"enabled,omitempty"`
+}
+
+// MenuItem describes one entry in a `set_menu` call.
+type MenuItem struct {
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	Checked bool   `json:"checked,omitempty"`
+	Enabled *bool  `json:"enabled,omitempty"`
 }
 
 // DialogInput describes an optional text input field for show_dialog.
@@ -247,6 +264,48 @@ func (b *Bridge) CallShowDialog(ctx context.Context, title, text string, buttons
 		return rep, errors.New(b.redactor.Redact(rep.Error))
 	}
 	return rep, nil
+}
+
+// CallSetBar updates the plugin's interactive bar in the main panel (permission `ui-bar`).
+func (b *Bridge) CallSetBar(ctx context.Context, visible bool, text, tone string, actions []BarAction) error {
+	payload := map[string]any{
+		"call":    "set_bar",
+		"visible": visible,
+	}
+	if visible {
+		payload["text"] = truncateRunes(b.redactor.Redact(text), 80)
+		if tone != "" {
+			payload["tone"] = tone
+		}
+		if len(actions) > 0 {
+			payload["actions"] = actions
+		}
+	}
+	rep, err := b.doCall(ctx, payload)
+	if err != nil {
+		return err
+	}
+	if !rep.OK && !strings.HasPrefix(rep.Error, "permission:") {
+		return errors.New(b.redactor.Redact(rep.Error))
+	}
+	return nil
+}
+
+// CallSetMenu registers tray and device menu items (permission `ui-menu`).
+func (b *Bridge) CallSetMenu(ctx context.Context, tray, peer []MenuItem) error {
+	payload := map[string]any{
+		"call": "set_menu",
+		"tray": tray,
+		"peer": peer,
+	}
+	rep, err := b.doCall(ctx, payload)
+	if err != nil {
+		return err
+	}
+	if !rep.OK && !strings.HasPrefix(rep.Error, "permission:") {
+		return errors.New(b.redactor.Redact(rep.Error))
+	}
+	return nil
 }
 
 // DispatchReply routes a host "reply" command to the waiting caller.

@@ -6,13 +6,13 @@
     "zh": "多平台消息与通知推送"
   },
   "description": {
-    "en": "Push files and URLs to Telegram, Bark, ntfy, Feishu/Lark, Discord, Slack, DingTalk, or custom webhooks.",
-    "zh": "将文件与网址推送到 Telegram、Bark、ntfy、飞书/Lark、Discord、Slack、钉钉或自定义 Webhook。"
+    "en": "Push files and URLs to Telegram, Bark, ntfy, Feishu/Lark, Discord, Slack, DingTalk, or custom webhooks, with main-panel bar & menu test controls (requires NekoDrop 3.2.0+).",
+    "zh": "将文件与网址推送到 Telegram、Bark、ntfy、飞书/Lark、Discord、Slack、钉钉或自定义 Webhook，支持主面板交互条与菜单快捷测试（需要 NekoDrop 3.2.0 及以上）。"
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "kind": "integration",
   "category": "integration",
-  "minNekodrop": "3.0.0",
+  "minNekodrop": "3.2.0",
   "entry": {
     "type": "exe",
     "program": "nekodrop-push.exe",
@@ -24,7 +24,9 @@
     "send-urls",
     "notify",
     "dialog",
-    "network-events"
+    "network-events",
+    "ui-bar",
+    "ui-menu"
   ],
   "capabilities": [
     "send-urls",

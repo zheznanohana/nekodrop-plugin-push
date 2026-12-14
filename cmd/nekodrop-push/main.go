@@ -56,6 +56,12 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			}(cmd)
 		case "cancel":
 			disp.Cancel(cmd.ID)
+		case "ui_action":
+			inflight.Add(1)
+			go func(c protocol.Command) {
+				defer inflight.Done()
+				disp.HandleUIAction(c.Source, c.ID, c.Peer)
+			}(cmd)
 		case "quit":
 			disp.CancelAll()
 			bridge.Stop()

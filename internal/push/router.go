@@ -59,6 +59,7 @@ func (d *Dispatcher) ApplyConfig(values map[string]any) {
 	d.mu.Unlock()
 
 	d.SyncPeers()
+	go d.publishUI()
 }
 
 // SyncPeers emits peer / peer_gone events so NekoDrop reflects currently active virtual targets.
@@ -355,6 +356,70 @@ func (d *Dispatcher) notifierForTarget(cfg Config, target, primaryURL string, al
 		return notifierAdapter(func(context.Context, string, string) error {
 			return fmt.Errorf("unknown push target %q", target)
 		})
+	}
+}
+
+func (d *Dispatcher) publishUI() {
+	ctx, cancel := context.WithTimeout(d.baseCtx, 2*time.Second)
+	defer cancel()
+
+	d.mu.Lock()
+	active := d.cfg.ActiveTargets()
+	d.mu.Unlock()
+
+	if len(active) == 0 {
+		_ = d.bridge.CallSetBar(ctx, true, "No push targets configured", "warn", []protocol.BarAction{
+			{ID: "setup", Label: "Setup Guide", Primary: true},
+		})
+		_ = d.bridge.CallSetMenu(ctx, []protocol.MenuItem{
+			{ID: "setup", Label: "Configure push targets…"},
+		}, []protocol.MenuItem{})
+		return
+	}
+
+	_ = d.bridge.CallSetBar(ctx, true, fmt.Sprintf("%d push target(s) ready", len(active)), "ok", []protocol.BarAction{
+		{ID: "test", Label: "Test Push"},
+		{ID: "setup", Label: "Guide"},
+	})
+	_ = d.bridge.CallSetMenu(ctx, []protocol.MenuItem{
+		{ID: "test", Label: "Send test push"},
+		{ID: "setup", Label: "Push setup guide"},
+	}, []protocol.MenuItem{
+		{ID: "test_peer", Label: "Send test message"},
+	})
+}
+
+// HandleUIAction handles user clicks from the interactive bar, tray menu, or device menu.
+func (d *Dispatcher) HandleUIAction(source, id, peer string) {
+	ctx, cancel := context.WithTimeout(d.baseCtx, 30*time.Second)
+	defer cancel()
+
+	switch id {
+	case "setup":
+		d.showSetupDialog(ctx)
+	case "test", "test_peer":
+		d.mu.Lock()
+		cfg := d.cfg
+		d.mu.Unlock()
+		targetPeer := PeerAll
+		if id == "test_peer" && peer != "" {
+			targetPeer = peer
+		}
+		targets, err := resolveTargets(cfg, targetPeer)
+		if err != nil {
+			d.showSetupDialog(ctx)
+			return
+		}
+		n := notify.New()
+		msg := fmt.Sprintf("Test message from %s", d.title(cfg))
+		for _, t := range targets {
+			n.UseServices(d.notifierForTarget(cfg, t, "", nil))
+		}
+		if err := n.Send(ctx, d.title(cfg), msg); err != nil {
+			_ = d.bridge.CallNotify(ctx, "Push Test Failed", d.redactor.Redact(err.Error()))
+			return
+		}
+		d.notifySuccess(fmt.Sprintf("Test sent to %s", peerDisplayName(targetPeer)))
 	}
 }
 
