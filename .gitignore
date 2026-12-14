@@ -1,0 +1,5 @@
+*.exe
+*.nekoplugin
+*.test
+.DS_Store
+Thumbs.db

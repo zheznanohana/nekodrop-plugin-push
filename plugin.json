@@ -1,0 +1,233 @@
+{
+  "api": 3,
+  "id": "io.github.zheznanohana.push",
+  "name": {
+    "en": "Chat & Notification Push",
+    "zh": "多平台消息与通知推送"
+  },
+  "description": {
+    "en": "Push files and URLs to Telegram, Bark, ntfy, Feishu/Lark, Discord, Slack, DingTalk, or custom webhooks.",
+    "zh": "将文件与网址推送到 Telegram、Bark、ntfy、飞书/Lark、Discord、Slack、钉钉或自定义 Webhook。"
+  },
+  "version": "1.0.0",
+  "kind": "integration",
+  "category": "integration",
+  "minNekodrop": "3.0.0",
+  "entry": {
+    "type": "exe",
+    "program": "nekodrop-push.exe",
+    "args": []
+  },
+  "permissions": [
+    "internet",
+    "send-files",
+    "send-urls",
+    "notify",
+    "dialog",
+    "network-events"
+  ],
+  "capabilities": [
+    "send-urls",
+    "dynamic-network"
+  ],
+  "firewall": [],
+  "settings": [
+    {
+      "key": "telegramEnabled",
+      "type": "switch",
+      "label": {
+        "en": "Enable Telegram",
+        "zh": "启用 Telegram"
+      },
+      "default": false
+    },
+    {
+      "key": "telegramToken",
+      "type": "secret",
+      "label": {
+        "en": "Telegram Bot Token",
+        "zh": "Telegram Bot Token"
+      },
+      "hint": {
+        "en": "Token from @BotFather (e.g. 123456:ABC...)",
+        "zh": "来自 @BotFather 的机器人 Token"
+      },
+      "maxLength": 200,
+      "default": ""
+    },
+    {
+      "key": "telegramChatId",
+      "type": "text",
+      "label": {
+        "en": "Telegram Chat ID",
+        "zh": "Telegram Chat ID"
+      },
+      "hint": {
+        "en": "Numeric chat ID or @channel username",
+        "zh": "数字 Chat ID 或 @channel 用户名"
+      },
+      "maxLength": 120,
+      "default": ""
+    },
+    {
+      "key": "barkEnabled",
+      "type": "switch",
+      "label": {
+        "en": "Enable Bark",
+        "zh": "启用 Bark"
+      },
+      "default": false
+    },
+    {
+      "key": "barkServer",
+      "type": "text",
+      "label": {
+        "en": "Bark Server URL",
+        "zh": "Bark 服务器地址"
+      },
+      "maxLength": 256,
+      "default": "https://api.day.app"
+    },
+    {
+      "key": "barkKey",
+      "type": "secret",
+      "label": {
+        "en": "Bark Device Key",
+        "zh": "Bark 设备密钥"
+      },
+      "maxLength": 200,
+      "default": ""
+    },
+    {
+      "key": "ntfyEnabled",
+      "type": "switch",
+      "label": {
+        "en": "Enable ntfy",
+        "zh": "启用 ntfy"
+      },
+      "default": false
+    },
+    {
+      "key": "ntfyServer",
+      "type": "text",
+      "label": {
+        "en": "ntfy Server URL",
+        "zh": "ntfy 服务器地址"
+      },
+      "maxLength": 256,
+      "default": "https://ntfy.sh"
+    },
+    {
+      "key": "ntfyTopic",
+      "type": "text",
+      "label": {
+        "en": "ntfy Topic",
+        "zh": "ntfy 主题 (Topic)"
+      },
+      "maxLength": 120,
+      "default": ""
+    },
+    {
+      "key": "ntfyToken",
+      "type": "secret",
+      "label": {
+        "en": "ntfy Access Token",
+        "zh": "ntfy 访问令牌"
+      },
+      "hint": {
+        "en": "Optional Bearer token (or user:pass)",
+        "zh": "可选 Bearer 令牌（或 user:pass）"
+      },
+      "maxLength": 500,
+      "default": ""
+    },
+    {
+      "key": "feishuEnabled",
+      "type": "switch",
+      "label": {
+        "en": "Enable Feishu / Lark",
+        "zh": "启用飞书 / Lark"
+      },
+      "default": false
+    },
+    {
+      "key": "feishuWebhook",
+      "type": "secret",
+      "label": {
+        "en": "Feishu / Lark Webhook",
+        "zh": "飞书 / Lark Webhook"
+      },
+      "maxLength": 500,
+      "default": ""
+    },
+    {
+      "key": "feishuSignSecret",
+      "type": "secret",
+      "label": {
+        "en": "Feishu Sign Secret",
+        "zh": "飞书签名密钥"
+      },
+      "hint": {
+        "en": "Optional HMAC-SHA256 signing secret",
+        "zh": "可选 HMAC-SHA256 签名密钥"
+      },
+      "maxLength": 200,
+      "default": ""
+    },
+    {
+      "key": "discordWebhook",
+      "type": "secret",
+      "label": {
+        "en": "Discord Webhook URL",
+        "zh": "Discord Webhook URL"
+      },
+      "maxLength": 500,
+      "default": ""
+    },
+    {
+      "key": "slackWebhook",
+      "type": "secret",
+      "label": {
+        "en": "Slack Webhook URL",
+        "zh": "Slack Webhook URL"
+      },
+      "maxLength": 500,
+      "default": ""
+    },
+    {
+      "key": "dingtalkWebhook",
+      "type": "secret",
+      "label": {
+        "en": "DingTalk Webhook / Token",
+        "zh": "钉钉 Webhook / Token"
+      },
+      "hint": {
+        "en": "Full webhook URL (with optional &secret=...) or raw access_token",
+        "zh": "完整 Webhook 地址（可含 &secret=...）或纯 access_token"
+      },
+      "maxLength": 500,
+      "default": ""
+    },
+    {
+      "key": "customWebhook",
+      "type": "secret",
+      "label": {
+        "en": "Custom Webhook URL",
+        "zh": "自定义 Webhook URL"
+      },
+      "maxLength": 500,
+      "default": ""
+    },
+    {
+      "key": "includeDeviceName",
+      "type": "switch",
+      "label": {
+        "en": "Include PC Name in Title",
+        "zh": "在推送标题中包含设备名"
+      },
+      "default": true
+    }
+  ],
+  "publisher": "zheznanohana",
+  "homepage": "https://github.com/zheznanohana/nekodrop-plugin-push"
+}
